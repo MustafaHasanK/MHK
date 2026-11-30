@@ -14,20 +14,20 @@ h1{font-size:20px;margin:4px 0 12px}
 .sp{justify-content:space-between}
 .mut{color:var(--mut);font-size:13px}
 .big{font-size:30px;font-weight:700}
-.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0}
 .bar>i{display:block;height:100%;background:var(--ac);width:0;transition:width .4s}
 .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .macros div{background:var(--card2);border-radius:12px;padding:8px;text-align:center}
-.macros b{display:block;font-size:18px}
-textarea,input[type=text],input[type=password],input[type=number]{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
-textarea{min-height:92px}
+.macros b{display:block;font-size:17px}
+textarea,input[type=text],input[type=password],input[type=number],select{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:92px;resize:vertical}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#06281a;font-weight:700;cursor:pointer}
 button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
 button:disabled{opacity:.5}
 button.mic{width:52px;padding:12px 0;font-size:20px}
 button.mic.on{background:var(--bad);color:#fff}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
-.tabs button{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--line);padding:10px 4px;font-size:14px}
+.tabs button{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--line);padding:10px 2px;font-size:14px}
 .tabs button.act{background:var(--ac);color:#06281a}
 table{width:100%;border-collapse:collapse;font-size:14px}
 td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
@@ -44,12 +44,18 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 .err{color:var(--bad);font-size:14px;margin-top:8px}
 .ok2{color:var(--ac);font-size:14px;margin-top:8px}
 .hide{display:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2 label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+.mrow{margin:8px 0}
+.mrow .row{font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{background:var(--card2);border-radius:99px;padding:3px 10px;font-size:12px;color:var(--mut)}
+label.sw{display:flex;gap:10px;align-items:center;margin-top:12px}
+label.sw input{width:20px;height:20px}
 .wave{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;align-items:center;gap:3px;height:56px;padding:0 18px;background:var(--card);border:1px solid var(--line);border-radius:99px;box-shadow:0 6px 24px #0008;z-index:9}
 .wave.on{display:flex}
 .wave i{width:4px;height:6px;background:var(--ac);border-radius:4px;transition:height .09s}
 .wave span{margin-left:10px;font-size:13px;color:var(--mut)}
-label.sw{display:flex;gap:10px;align-items:center;margin-top:12px}
-label.sw input{width:20px;height:20px}
 </style>
 </head>
 <body>
@@ -59,20 +65,21 @@ label.sw input{width:20px;height:20px}
   <button id="t1" class="act">Yemek</button>
   <button id="t2">Koça sor</button>
   <button id="t3">Gün</button>
-  <button id="t4">Ayar</button>
+  <button id="t4">Profil</button>
 </div>
 
 <section id="p1">
   <div class="card">
-    <div class="row sp"><div><div class="mut">Bugün</div><div class="big"><span id="kcal">0</span> <span class="mut">/ <span id="tgt">2000</span> kcal</span></div></div>
-    <div style="text-align:right"><div class="mut">Hedef</div><input id="tgtIn" type="number" inputmode="numeric" style="width:90px;padding:8px;text-align:center"></div></div>
+    <div class="mut">Bugün</div>
+    <div class="big"><span id="kcal">0</span> <span class="mut">/ <span id="tgt">2000</span> kcal</span></div>
     <div class="bar"><i id="barfill"></i></div>
     <div class="macros">
-      <div><b id="mp">0</b><span class="mut">Protein g</span></div>
-      <div><b id="mc">0</b><span class="mut">Karb g</span></div>
-      <div><b id="mf">0</b><span class="mut">Yağ g</span></div>
+      <div><b id="mp">0</b><span class="mut" id="mpl">Protein</span></div>
+      <div><b id="mc">0</b><span class="mut" id="mcl">Karb</span></div>
+      <div><b id="mf">0</b><span class="mut" id="mfl">Yağ</span></div>
     </div>
     <div id="dayImpact" class="impact ok"></div>
+    <div id="noProf" class="mut" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
@@ -90,7 +97,7 @@ label.sw input{width:20px;height:20px}
 
 <section id="p2" class="hide">
   <div class="card">
-    <div id="chat"><div class="msg a">Selam! Beslenme, uyku, koşu, kilo verme… ne istersen sor. Bugünkü yediklerini de görebiliyorum.</div></div>
+    <div id="chat"><div class="msg a">Selam! Beslenme, uyku, koşu, kilo verme… ne istersen sor. Profilini ve bugünkü yediklerini görebiliyorum.</div></div>
     <textarea id="q" style="min-height:48px;margin-top:10px" placeholder="Sorunu yaz veya söyle…"></textarea>
     <div class="row" style="margin-top:8px">
       <button id="mic2" class="mic">🎤</button>
@@ -101,100 +108,181 @@ label.sw input{width:20px;height:20px}
 </section>
 
 <section id="p3" class="hide">
+  <div class="card"><div style="font-weight:700">Makrolar</div><div id="macroBars"></div></div>
+  <div class="card"><div style="font-weight:700">Mikrolar (vitamin / mineral)</div><div class="mut">Yapay zekâ tahminidir. Genel yetişkin referanslarına göre.</div><div id="microBars"></div></div>
   <div class="card"><div class="mut">Bugünün kayıtları</div><div id="log"></div></div>
   <div class="card"><div class="mut" style="margin-bottom:6px">Son 7 gün (kcal)</div><div id="hist"></div></div>
 </section>
 
 <section id="p4" class="hide">
   <div class="card">
+    <div style="font-weight:700;margin-bottom:8px">Profilin</div>
+    <div class="g2">
+      <div><label>Cinsiyet</label><select id="pSex"><option value="m">Erkek</option><option value="f">Kadın</option></select></div>
+      <div><label>Yaş</label><input id="pAge" type="number" inputmode="numeric" placeholder="25"></div>
+      <div><label>Boy (cm)</label><input id="pH" type="number" inputmode="numeric" placeholder="175"></div>
+      <div><label>Kilo (kg)</label><input id="pW" type="number" inputmode="decimal" placeholder="80"></div>
+    </div>
+    <div style="margin-top:10px"><label class="mut">Günlük hareket</label>
+      <select id="pAct">
+        <option value="1.2">Çok az (gün boyu oturuyorum)</option>
+        <option value="1.375">Hafif (haftada 1-3 gün spor/koşu)</option>
+        <option value="1.55">Orta (haftada 3-5 gün spor/koşu)</option>
+        <option value="1.725">Yüksek (neredeyse her gün yoğun spor)</option>
+      </select></div>
+    <div style="margin-top:10px"><label class="mut">Hedef</label>
+      <select id="pGoal">
+        <option value="lose">Yağ ver (yavaş ve güvenli)</option>
+        <option value="keep">Kiloyu koru</option>
+        <option value="gain">Kas / kilo al</option>
+      </select></div>
+    <button id="saveProf" style="width:100%;margin-top:12px">Hesapla ve kaydet</button>
+    <div id="profMsg" class="ok2"></div>
+    <div id="profOut"></div>
+  </div>
+  <div id="keyCard" class="card hide">
     <div style="font-weight:700;margin-bottom:6px">Claude API anahtarı</div>
     <div class="mut" style="margin-bottom:8px">console.anthropic.com adresinden alınır (sk-ant-… ile başlar). Sadece bu telefonda saklanır.</div>
     <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off">
     <div class="row" style="margin-top:8px"><button id="saveKey" style="flex:1">Kaydet</button><button id="clearKey" class="sec">Sil</button></div>
     <label class="sw"><input id="web" type="checkbox" checked> İnternetten güncel besin verisi ara (web arama)</label>
-    <div class="mut" style="margin-top:6px">Web arama hata verirse uygulama otomatik olarak aramasız hesaplar.</div>
     <div id="keyMsg" class="ok2"></div>
   </div>
 </section>
 
 <div id="wave" class="wave"><span>Dinliyorum…</span></div>
+
 <script>
-const MODEL='claude-sonnet-5-5';
 const $=id=>document.getElementById(id);
 const FAT_KCAL_PER_G=7.7; // ~7700 kcal ≈ 1 kg vücut yağı (yaklaşık)
-const hasBridge=typeof Android!=='undefined';
 function today(){return new Date().toLocaleDateString('sv')}
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let logs=load('kc_log',{});
-let target=load('kc_target',2000);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-
-/* ---------- Claude API (Java köprüsü) ---------- */
+function friendly(msg){const e=new Error(msg);e.friendly=true;return e}
+const MODEL='claude-sonnet-5-5';
+const hasBridge=typeof Android!=='undefined';
 const pending={};let rid=0;
 window.__onClaude=(id,ok,text)=>{const p=pending[id];delete pending[id];if(p){ok?p.res(text):p.rej(new Error(text))}};
 function getKey(){return load('kc_key','')}
-function claude(messages,opts){
-  opts=opts||{};
+function rawClaude(messages,max,search){
   return new Promise((res,rej)=>{
     const key=getKey();
     if(!key)return rej(new Error('NOKEY'));
-    if(!hasBridge)return rej(new Error('Köprü yok'));
+    if(!hasBridge)return rej(friendly('Bu sayfa uygulama dışında çalışmaz.'));
     const id=++rid;pending[id]={res,rej};
-    const body={model:MODEL,max_tokens:opts.max||1500,messages:messages};
-    if(opts.search)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
+    const body={model:MODEL,max_tokens:max||1500,messages:messages};
+    if(search)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
     Android.callClaude(id,JSON.stringify(body),key);
   });
 }
-async function claudeSmart(messages,max){
-  const useWeb=load('kc_web',true);
-  if(useWeb){
-    try{return await claude(messages,{search:true,max:max})}
-    catch(e){if(String(e.message)==='NOKEY')throw e}
+const Platform={
+  needsKey:true,
+  async ask(messages,o){
+    o=o||{};
+    if(load('kc_web',true)){
+      try{return await rawClaude(messages,o.max,true)}
+      catch(e){if(String(e.message)==='NOKEY')throw e}
+    }
+    return await rawClaude(messages,o.max,false);
+  },
+  startListening(){if(hasBridge)Android.startListening();else window.__onSpeechState('unavailable')},
+  stopListening(){if(hasBridge)Android.stopListening()},
+  init(){
+    $('keyCard').classList.remove('hide');
+    $('web').checked=load('kc_web',true);
+    $('web').onchange=()=>save('kc_web',$('web').checked);
+    $('saveKey').onclick=()=>{
+      const k=$('key').value.trim();
+      if(!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent='Anahtar sk-ant- ile başlamalı.';return}
+      save('kc_key',k);$('key').value='';$('keyMsg').className='ok2';$('keyMsg').textContent='Kaydedildi ✓';
+    };
+    $('clearKey').onclick=()=>{save('kc_key','');$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar silindi.'};
+    if(getKey()){$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar kayıtlı ✓'}
   }
-  return await claude(messages,{search:false,max:max});
-}
-function errMsg(e){
-  const m=String(e&&e.message||e);
-  if(m==='NOKEY')return 'Önce Ayar sekmesinden Claude API anahtarını gir.';
-  if(m.includes('401'))return 'API anahtarı geçersiz. Ayar sekmesinden kontrol et.';
-  if(m.includes('429'))return 'Çok hızlı istek, biraz bekle.';
-  if(m.includes('402')||m.toLowerCase().includes('credit'))return 'API kredin bitmiş olabilir (console.anthropic.com → Billing).';
-  return 'Hata: '+m.slice(0,200);
-}
+};
 
-/* ---------- Sekmeler ---------- */
-function tab(n){
-  ['p1','p2','p3','p4'].forEach((p,i)=>$(p).classList.toggle('hide',i+1!==n));
-  ['t1','t2','t3','t4'].forEach((t,i)=>$(t).classList.toggle('act',i+1===n));
-  if(n===3)renderLog();
-}
-['t1','t2','t3','t4'].forEach((t,i)=>$(t).onclick=()=>tab(i+1));
+let logs=load('kc_log',{});
+let prof=load('kc_prof',null);
 
-/* ---------- Hesaplar ---------- */
+/* ---------- Hedef hesapları ---------- */
+function targets(){
+  if(!prof){return {kcal:2000,p:100,c:250,f:67,fiber:28,water:2.5,bmr:null,tdee:null,bmi:null,has:false,sex:'m'}}
+  const {sex,age,h,w,act,goal}=prof;
+  const bmr=10*w+6.25*h-5*age+(sex==='m'?5:-161);
+  const tdee=bmr*act;
+  let kcal=goal==='lose'?tdee*0.8:goal==='gain'?tdee*1.1:tdee;
+  const floor=sex==='m'?1500:1200;
+  kcal=Math.max(kcal,floor);
+  const p=w*(goal==='lose'?1.8:goal==='gain'?1.8:1.5);
+  const f=kcal*0.27/9;
+  const c=Math.max(0,(kcal-p*4-f*9)/4);
+  return {kcal:Math.round(kcal),p:Math.round(p),c:Math.round(c),f:Math.round(f),fiber:Math.round(kcal/1000*14),water:Math.round(w*35/100)/10,bmr:Math.round(bmr),tdee:Math.round(tdee),bmi:Math.round(w/((h/100)**2)*10)/10,has:true,sex};
+}
+function microDefs(T){
+  const f=T.sex==='f';
+  return [
+    {k:'fiber',n:'Lif',u:'g',t:T.fiber},
+    {k:'sugar',n:'Şeker',u:'g',t:50,max:true},
+    {k:'sodium',n:'Sodyum',u:'mg',t:2300,max:true},
+    {k:'calcium',n:'Kalsiyum',u:'mg',t:1000},
+    {k:'iron',n:'Demir',u:'mg',t:f?18:8},
+    {k:'potassium',n:'Potasyum',u:'mg',t:f?2600:3400},
+    {k:'magnesium',n:'Magnezyum',u:'mg',t:f?310:400},
+    {k:'vitc',n:'C vitamini',u:'mg',t:f?75:90},
+    {k:'vitd',n:'D vitamini',u:'µg',t:15},
+    {k:'b12',n:'B12 vitamini',u:'µg',t:2.4}
+  ];
+}
+const MKEYS=['fiber','sugar','sodium','calcium','iron','potassium','magnesium','vitc','vitd','b12'];
+function zero(){const o={kcal:0,protein:0,carb:0,fat:0};MKEYS.forEach(k=>o[k]=0);return o}
 function totals(date){
-  const arr=logs[date]||[];
-  return arr.reduce((a,e)=>({k:a.k+e.kcal,p:a.p+e.protein,c:a.c+e.carb,f:a.f+e.fat}),{k:0,p:0,c:0,f:0});
+  const a=zero();
+  (logs[date]||[]).forEach(e=>{for(const k in a){a[k]+=(+e[k]||0)}});
+  return a;
 }
 function impactText(net){
   if(net>50)return ['Hedefin '+Math.round(net)+' kcal üstündesin → yaklaşık '+Math.round(net/FAT_KCAL_PER_G)+' g yağ olarak depolanabilir (tahmini).',false];
   if(net<-50)return ['Hedefin '+Math.round(-net)+' kcal altındasın → yaklaşık '+Math.round(-net/FAT_KCAL_PER_G)+' g yağ yakımına denk (tahmini).',true];
   return ['Hedefe çok yakınsın, yağ dengesi neredeyse sıfır.',true];
 }
-function render(){
-  const t=totals(today());
-  $('kcal').textContent=Math.round(t.k);
-  $('tgt').textContent=target;
-  $('tgtIn').value=target;
-  $('mp').textContent=Math.round(t.p);$('mc').textContent=Math.round(t.c);$('mf').textContent=Math.round(t.f);
-  const pct=Math.min(100,t.k/target*100);
-  const bf=$('barfill');bf.style.width=pct+'%';bf.style.background=t.k>target?'var(--bad)':'var(--ac)';
-  const [txt,ok]=impactText(t.k-target);
-  const d=$('dayImpact');d.textContent=(logs[today()]||[]).length?txt:'Henüz bir şey eklemedin.';d.className='impact'+(ok?' ok':'');
+function mbar(label,val,target,unit,max){
+  const w=el('div','mrow');
+  const r=el('div','row sp');
+  r.appendChild(el('span',null,label));
+  r.appendChild(el('span','mut',(Math.round(val*10)/10)+' / '+target+' '+unit+(max?' (sınır)':'')));
+  w.appendChild(r);
+  const b=el('div','bar');const i=el('i');
+  const pct=target?val/target*100:0;
+  i.style.width=Math.min(100,pct)+'%';
+  i.style.background=max?(pct>100?'var(--bad)':'var(--ac)'):(pct>=100?'var(--ac)':pct>=50?'var(--warn)':'var(--bad)');
+  b.appendChild(i);w.appendChild(b);
+  return w;
 }
-$('tgtIn').onchange=()=>{const v=parseInt($('tgtIn').value,10);if(v>800&&v<6000){target=v;save('kc_target',v)}render()};
 
-function renderLog(){
+/* ---------- Ekran çizimi ---------- */
+function render(){
+  const T=targets(),t=totals(today());
+  $('kcal').textContent=Math.round(t.kcal);
+  $('tgt').textContent=T.kcal;
+  $('mp').textContent=Math.round(t.protein)+' / '+T.p+' g';
+  $('mc').textContent=Math.round(t.carb)+' / '+T.c+' g';
+  $('mf').textContent=Math.round(t.fat)+' / '+T.f+' g';
+  const pct=Math.min(100,t.kcal/T.kcal*100);
+  const bf=$('barfill');bf.style.width=pct+'%';bf.style.background=t.kcal>T.kcal?'var(--bad)':'var(--ac)';
+  const [txt,ok]=impactText(t.kcal-T.kcal);
+  const d=$('dayImpact');d.textContent=(logs[today()]||[]).length?txt:'Henüz bir şey eklemedin.';d.className='impact'+(ok?' ok':'');
+  $('noProf').textContent=T.has?'':'Hedefin varsayılan 2000 kcal. Boy-kilonu Profil sekmesine girersen sana özel hesaplanır.';
+}
+function renderDay(){
+  const T=targets(),t=totals(today());
+  const mb=$('macroBars');mb.textContent='';
+  mb.appendChild(mbar('Kalori',t.kcal,T.kcal,'kcal',true));
+  mb.appendChild(mbar('Protein',t.protein,T.p,'g',false));
+  mb.appendChild(mbar('Karbonhidrat',t.carb,T.c,'g',false));
+  mb.appendChild(mbar('Yağ',t.fat,T.f,'g',true));
+  const mi=$('microBars');mi.textContent='';
+  microDefs(T).forEach(m=>mi.appendChild(mbar(m.n,t[m.k],m.t,m.u,!!m.max)));
   const box=$('log');box.textContent='';
   const arr=logs[today()]||[];
   if(!arr.length)box.appendChild(el('div','mut','Henüz kayıt yok.'));
@@ -202,7 +290,7 @@ function renderLog(){
     const d=el('div','entry');
     const top=el('div','row sp');
     top.appendChild(el('b',null,e.time+' · '+Math.round(e.kcal)+' kcal'));
-    const x=el('button','x','Sil');x.onclick=()=>{arr.splice(i,1);save('kc_log',logs);render();renderLog()};
+    const x=el('button','x','Sil');x.onclick=()=>{arr.splice(i,1);save('kc_log',logs);render();renderDay()};
     top.appendChild(x);d.appendChild(top);
     d.appendChild(el('div','mut',e.text));
     d.appendChild(el('div','mut','P '+Math.round(e.protein)+' · K '+Math.round(e.carb)+' · Y '+Math.round(e.fat)+' g'));
@@ -211,35 +299,77 @@ function renderLog(){
   const h=$('hist');h.textContent='';
   for(let i=6;i>=0;i--){
     const dt=new Date();dt.setDate(dt.getDate()-i);const k=dt.toLocaleDateString('sv');
-    const t=totals(k);
+    const tt=totals(k);
     const r=el('div','row sp');
     r.appendChild(el('span','mut',k.slice(5)));
-    const b=el('div','bar');b.style.flex='1';const f=el('i');f.style.width=Math.min(100,t.k/target*100)+'%';if(t.k>target)f.style.background='var(--bad)';b.appendChild(f);
-    r.appendChild(b);r.appendChild(el('span',null,String(Math.round(t.k))));
+    const b=el('div','bar');b.style.flex='1';const f=el('i');f.style.width=Math.min(100,tt.kcal/T.kcal*100)+'%';if(tt.kcal>T.kcal)f.style.background='var(--bad)';b.appendChild(f);
+    r.appendChild(b);r.appendChild(el('span',null,String(Math.round(tt.kcal))));
     h.appendChild(r);
   }
 }
+function tab(n){
+  ['p1','p2','p3','p4'].forEach((p,i)=>$(p).classList.toggle('hide',i+1!==n));
+  ['t1','t2','t3','t4'].forEach((t,i)=>$(t).classList.toggle('act',i+1===n));
+  if(n===3)renderDay();
+}
+['t1','t2','t3','t4'].forEach((t,i)=>$(t).onclick=()=>tab(i+1));
 
+/* ---------- Profil ---------- */
+function showProf(){
+  const T=targets();const out=$('profOut');out.textContent='';
+  if(!T.has)return;
+  const box=el('div','impact ok');
+  [
+    'Bazal metabolizma (BMR): '+T.bmr+' kcal',
+    'Günlük harcama (TDEE): '+T.tdee+' kcal',
+    'Günlük kalori hedefin: '+T.kcal+' kcal',
+    'Protein '+T.p+' g · Karbonhidrat '+T.c+' g · Yağ '+T.f+' g',
+    'Lif en az '+T.fiber+' g · Su yaklaşık '+T.water+' litre',
+    'Vücut kitle indeksi: '+T.bmi+' (genel bir göstergedir)'
+  ].forEach(l=>{const d=el('div',null,l);box.appendChild(d)});
+  out.appendChild(box);
+  const n=el('div','mut','Mifflin-St Jeor formülüyle hesaplanan tahmindir. Yağ verme hedefinde açık %20 ile sınırlı tutulur, kalori hedefi erkekte 1500, kadında 1200 kcal altına düşmez. Sağlık sorunun varsa doktoruna danış.');
+  n.style.marginTop='8px';out.appendChild(n);
+}
+function fillProf(){
+  if(!prof)return;
+  $('pSex').value=prof.sex;$('pAge').value=prof.age;$('pH').value=prof.h;$('pW').value=prof.w;$('pAct').value=String(prof.act);$('pGoal').value=prof.goal;
+}
+$('saveProf').onclick=()=>{
+  const p={sex:$('pSex').value,age:+$('pAge').value,h:+$('pH').value,w:+$('pW').value,act:+$('pAct').value,goal:$('pGoal').value};
+  const m=$('profMsg');
+  if(!(p.age>=14&&p.age<=90&&p.h>=120&&p.h<=230&&p.w>=35&&p.w<=250)){m.className='err';m.textContent='Yaş, boy ve kiloyu doğru gir (yaş 14-90, boy 120-230 cm, kilo 35-250 kg).';return}
+  prof=p;save('kc_prof',p);m.className='ok2';m.textContent='Kaydedildi ✓';showProf();render();
+};
+
+/* ---------- Yemek hesapla ---------- */
 function parseJSON(s){
   const a=String(s).indexOf('{'),b=String(s).lastIndexOf('}');
   return JSON.parse(a>=0&&b>a?String(s).slice(a,b+1):s);
 }
-
-/* ---------- Yemek hesapla ---------- */
+function errMsg(e){
+  if(e&&e.friendly)return e.message;
+  const m=String(e&&e.message||e);
+  if(m==='NOKEY')return 'Önce Profil sekmesinin altından Claude API anahtarını gir.';
+  if(m.includes('401'))return 'API anahtarı geçersiz. Profil sekmesinden kontrol et.';
+  if(m.includes('429'))return 'Çok hızlı istek, biraz bekle.';
+  if(m.includes('402')||m.toLowerCase().includes('credit'))return 'API kredin bitmiş olabilir (console.anthropic.com → Billing).';
+  return 'Hata: '+m.slice(0,200);
+}
 async function calc(){
   const text=$('food').value.trim();
   $('err').textContent='';
   if(!text)return;
   $('calc').disabled=true;$('calc').textContent='Hesaplıyorum…';
   const prompt=`Sen bir beslenme uzmanı asistansın. Kullanıcı Türkçe olarak ne yediğini söylüyor (sesle yazdırılmış olabilir, yazım hataları olabilir).
-Görev: Her yiyecek/içeceği ayrı kalem yap. Miktar söylenmemişse tipik Türk porsiyonunu varsay ve "amount" alanında hangi miktarı varsaydığını yaz. Değerleri güncel ve güvenilir kaynaklardan (USDA, TürKomp, marka ise etiket değeri) al; web arama aracın varsa gerektiğinde kullan. Bilmediğin bir şeyde en iyi tahmini yap.
+Görev: Her yiyecek/içeceği ayrı kalem yap. Miktar söylenmemişse tipik Türk porsiyonunu varsay ve "amount" alanında hangi miktarı varsaydığını yaz. Değerleri USDA ve TürKomp gibi güvenilir besin tablolarına göre (marka ise etiket değeri) en iyi tahminle ver; web arama aracın varsa gerektiğinde kullan.
 SADECE şu JSON'u döndür, öncesinde ve sonrasında hiçbir şey yazma:
-{"items":[{"name":"","amount":"","kcal":0,"protein":0,"carb":0,"fat":0}],"note":"kısa bir Türkçe ipucu (en fazla 1 cümle)"}
-Sayılar düz sayı olsun (g ve kcal). Yemek değilse items boş dizi olsun.
+{"items":[{"name":"","amount":"","kcal":0,"protein":0,"carb":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"calcium":0,"iron":0,"potassium":0,"magnesium":0,"vitc":0,"vitd":0,"b12":0}],"note":"kısa bir Türkçe ipucu (en fazla 1 cümle)"}
+Birimler: kcal; protein, carb, fat, fiber, sugar gram; sodium, calcium, iron, potassium, magnesium, vitc miligram; vitd ve b12 mikrogram. Hepsi düz sayı olsun. Yemek değilse items boş dizi olsun.
 
 Kullanıcının yediği: ${text}`;
   try{
-    const out=await claudeSmart([{role:'user',content:prompt}],1500);
+    const out=await Platform.ask([{role:'user',content:prompt}],{max:2500,quick:true});
     const data=parseJSON(out);
     if(!data.items||!data.items.length){$('err').textContent='Yemek algılayamadım, biraz daha açık yazar mısın?';return}
     showResult(text,data);
@@ -250,8 +380,9 @@ Kullanıcının yediği: ${text}`;
 $('calc').onclick=calc;
 
 function showResult(text,data){
-  const items=data.items.map(i=>({name:String(i.name),amount:String(i.amount||''),kcal:+i.kcal||0,protein:+i.protein||0,carb:+i.carb||0,fat:+i.fat||0}));
-  const sum=items.reduce((a,i)=>({k:a.k+i.kcal,p:a.p+i.protein,c:a.c+i.carb,f:a.f+i.fat}),{k:0,p:0,c:0,f:0});
+  const items=data.items.map(i=>{const o={name:String(i.name),amount:String(i.amount||'')};const z=zero();for(const k in z)o[k]=+i[k]||0;return o});
+  const sum=zero();items.forEach(i=>{for(const k in sum)sum[k]+=i[k]});
+  const T=targets();
   const box=$('result');box.textContent='';box.classList.remove('hide');
   const tb=el('table');
   const hr=el('tr');['Yiyecek','kcal','P','K','Y'].forEach(h=>hr.appendChild(el('th',null,h)));tb.appendChild(hr);
@@ -264,16 +395,20 @@ function showResult(text,data){
   });
   const tr=el('tr');tr.style.fontWeight='700';
   tr.appendChild(el('td',null,'Toplam'));
-  [sum.k,sum.p,sum.c,sum.f].forEach(v=>tr.appendChild(el('td',null,String(Math.round(v)))));
+  [sum.kcal,sum.protein,sum.carb,sum.fat].forEach(v=>tr.appendChild(el('td',null,String(Math.round(v)))));
   tb.appendChild(tr);
   box.appendChild(tb);
 
+  const chips=el('div','chips');
+  microDefs(T).forEach(m=>chips.appendChild(el('span',null,m.n+' '+(Math.round(sum[m.k]*10)/10)+' '+m.u)));
+  box.appendChild(chips);
+
   const t=totals(today());
-  const after=t.k+sum.k;
-  const [txt,ok]=impactText(after-target);
+  const after=t.kcal+sum.kcal;
+  const [txt,ok]=impactText(after-T.kcal);
   const imp=el('div','impact'+(ok?' ok':''));
-  imp.appendChild(el('div',null,'Bu öğün: '+Math.round(sum.k)+' kcal, tek başına en fazla ≈ '+Math.round(sum.k/FAT_KCAL_PER_G)+' g yağa denk gelebilir (fazla kalori olursa).'));
-  const l2=el('div',null,'Eklenirse günün toplamı: '+Math.round(after)+' / '+target+' kcal. '+txt);l2.style.marginTop='6px';
+  imp.appendChild(el('div',null,'Bu öğün: '+Math.round(sum.kcal)+' kcal, tek başına en fazla ≈ '+Math.round(sum.kcal/FAT_KCAL_PER_G)+' g yağa denk gelebilir (fazla kalori olursa).'));
+  const l2=el('div',null,'Eklenirse günün toplamı: '+Math.round(after)+' / '+T.kcal+' kcal. '+txt);l2.style.marginTop='6px';
   imp.appendChild(l2);
   box.appendChild(imp);
   if(data.note){const n=el('div','mut',String(data.note));n.style.marginTop='8px';box.appendChild(n)}
@@ -283,12 +418,13 @@ function showResult(text,data){
   const add=el('button',null,'Güne ekle');
   const no=el('button','sec','Vazgeç');
   add.onclick=()=>{
-    const k=today();(logs[k]=logs[k]||[]).push({time:new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'}),text,kcal:sum.k,protein:sum.p,carb:sum.c,fat:sum.f});
+    const k=today();const e=Object.assign({time:new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'}),text:text},sum);
+    (logs[k]=logs[k]||[]).push(e);
     save('kc_log',logs);$('food').value='';box.classList.add('hide');render();
   };
   no.onclick=()=>box.classList.add('hide');
   row.appendChild(add);row.appendChild(no);box.appendChild(row);
-  box.scrollIntoView({behavior:'smooth',block:'start'});
+  if(box.scrollIntoView)box.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---------- Koça sor ---------- */
@@ -300,13 +436,14 @@ async function ask(){
   chat.appendChild(el('div','msg u',q));$('q').value='';
   const a=el('div','msg a','…');chat.appendChild(a);
   history.push({role:'user',content:q});
-  const t=totals(today());
-  const ctx=`Sen kısa, samimi, Türkçe konuşan bir beslenme ve yaşam tarzı koçusun. Kullanıcı erkek, evde yayıncılık yapıyor, koşuyor, göbek ve yüz yağı vermek, düzenli uyumak istiyor. Telefon ekranı için kısa cevap ver (en fazla 6-8 cümle). Tıbbi tanı koyma, ciddi durumlarda doktora yönlendir. Güncel bilgi gerekiyorsa web arama aracını kullanabilirsin.
-Bugünkü durum: hedef ${target} kcal, şu ana kadar ${Math.round(t.k)} kcal (protein ${Math.round(t.p)} g, karb ${Math.round(t.c)} g, yağ ${Math.round(t.f)} g). Yediği şeyler: ${(logs[today()]||[]).map(e=>e.text).join(' | ')||'henüz yok'}.`;
+  const T=targets(),t=totals(today());
+  const pr=prof?`Kullanıcı profili: ${prof.sex==='m'?'erkek':'kadın'}, ${prof.age} yaş, ${prof.h} cm, ${prof.w} kg, hedef: ${prof.goal==='lose'?'yağ vermek':prof.goal==='gain'?'kilo/kas almak':'kiloyu korumak'}.`:'Kullanıcı profil girmemiş.';
+  const ctx=`Sen kısa, samimi, Türkçe konuşan bir beslenme ve yaşam tarzı koçusun. Kullanıcı evde yayıncılık yapıyor, koşuyor, göbek ve yüz yağı vermek, düzenli uyumak istiyor. Telefon ekranı için kısa cevap ver (en fazla 6-8 cümle). Tıbbi tanı koyma, ciddi durumlarda doktora yönlendir.
+${pr} Günlük hedef ${T.kcal} kcal (P ${T.p} g, K ${T.c} g, Y ${T.f} g). Bugün şu ana kadar ${Math.round(t.kcal)} kcal (protein ${Math.round(t.protein)} g, karb ${Math.round(t.carb)} g, yağ ${Math.round(t.fat)} g). Yedikleri: ${(logs[today()]||[]).map(e=>e.text).join(' | ')||'henüz yok'}.`;
   const msgs=history.map((m,i)=>i===0?{role:m.role,content:ctx+'\n\nSoru: '+m.content}:m);
   $('ask').disabled=true;
   try{
-    const out=await claudeSmart(msgs,1200);
+    const out=await Platform.ask(msgs,{max:1200,onText:s=>{a.textContent=s}});
     a.textContent=out;history.push({role:'assistant',content:out});
   }catch(e){
     history.pop();a.remove();
@@ -316,24 +453,23 @@ Bugünkü durum: hedef ${target} kcal, şu ana kadar ${Math.round(t.k)} kcal (pr
 $('ask').onclick=ask;
 
 /* ---------- Ses ---------- */
-const waveEl=$('wave');const waveBars=[];let waveT=null,waveLevel=0.3,wavePh=0;
+const waveEl=$('wave');const waveBars=[];let waveT=null,waveLevel=0.4,wavePh=0,realRms=false;
 for(let i=0;i<24;i++){const b=document.createElement('i');waveEl.insertBefore(b,waveEl.lastElementChild);waveBars.push(b)}
-window.__onRms=db=>{waveLevel=Math.max(0.08,Math.min(1,(db+2)/12))};
+window.__onRms=db=>{realRms=true;waveLevel=Math.max(0.08,Math.min(1,(db+2)/12))};
 function setWave(on){
   waveEl.classList.toggle('on',on);clearInterval(waveT);
   if(on){waveT=setInterval(()=>{
-    wavePh+=.5;
+    wavePh+=.5;if(!realRms)waveLevel=0.35+0.5*Math.random();
     waveBars.forEach((b,i)=>{const w=Math.abs(Math.sin(wavePh+i*.55));b.style.height=(6+waveLevel*40*w+Math.random()*3)+'px'});
   },90)}else{waveBars.forEach(b=>b.style.height='6px')}
 }
-let listening=false,activeBtn=null,activeTa=null,base='';
+let listening=false,activeBtn=null,activeTa=null,activeErr=null,base='';
 function setMic(on){listening=on;[$('mic'),$('mic2')].forEach(b=>b.classList.toggle('on',on&&b===activeBtn));setWave(on)}
-function wireMic(btn,ta){
+function wireMic(btn,ta,errId){
   btn.onclick=()=>{
-    if(!hasBridge){return}
-    if(listening){Android.stopListening();return}
-    activeBtn=btn;activeTa=ta;base=ta.value?ta.value.trim()+' ':'';
-    Android.startListening();
+    if(listening){Platform.stopListening();return}
+    activeBtn=btn;activeTa=ta;activeErr=$(errId);base=ta.value?ta.value.trim()+' ':'';
+    Platform.startListening();
   };
 }
 window.__onSpeech=(text,final)=>{
@@ -344,23 +480,12 @@ window.__onSpeechState=s=>{
   if(s==='listening')setMic(true);
   else if(s==='idle')setMic(false);
   else if(s==='perm_ok'&&activeBtn)activeBtn.click();
-  else if(s==='perm_denied'){setMic(false);alert('Mikrofon izni verilmedi. Telefon ayarlarından uygulamaya mikrofon izni ver.')}
-  else if(s==='unavailable'){setMic(false);alert('Bu telefonda ses tanıma servisi bulunamadı. Klavyenin mikrofon tuşunu kullan.')}
+  else{setMic(false);if(activeErr)activeErr.textContent=s==='perm_denied'?'Mikrofon izni verilmedi. Telefon ayarlarından uygulamaya mikrofon izni ver.':'Bu cihazda ses yazma kullanılamıyor, klavyedeki 🎤 tuşunu kullan.'}
 };
-wireMic($('mic'),$('food'));wireMic($('mic2'),$('q'));
+wireMic($('mic'),$('food'),'err');wireMic($('mic2'),$('q'),'err2');
 
-/* ---------- Ayarlar ---------- */
-$('web').checked=load('kc_web',true);
-$('web').onchange=()=>save('kc_web',$('web').checked);
-$('saveKey').onclick=()=>{
-  const k=$('key').value.trim();
-  if(!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent='Anahtar sk-ant- ile başlamalı.';return}
-  save('kc_key',k);$('key').value='';$('keyMsg').className='ok2';$('keyMsg').textContent='Kaydedildi ✓';
-};
-$('clearKey').onclick=()=>{save('kc_key','');$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar silindi.'};
-if(getKey()){$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar kayıtlı ✓'}
-
-render();
+fillProf();showProf();render();
+if(typeof Platform.init==='function')Platform.init();
 </script>
 </body>
 </html>
