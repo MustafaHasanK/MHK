@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
                             ok = true;
                         }
                     } catch (Exception e) {
-                        text = "Baglanti hatasi: " + e.getMessage();
+                        text = "Baglanti hatasi (" + e.getClass().getSimpleName() + "): " + e.getMessage();
                     } finally {
                         if (c != null) c.disconnect();
                     }
@@ -267,7 +267,7 @@ public class MainActivity extends Activity {
                             }
                         }
                     } catch (Exception e) {
-                        text = "Baglanti hatasi: " + e.getMessage();
+                        text = "Baglanti hatasi (" + e.getClass().getSimpleName() + "): " + e.getMessage();
                     } finally {
                         if (c != null) c.disconnect();
                     }
