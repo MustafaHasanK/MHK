@@ -141,16 +141,21 @@ label.sw input{width:20px;height:20px}
     <div id="profOut"></div>
   </div>
   <div id="keyCard" class="card hide">
-    <div style="font-weight:700;margin-bottom:6px">Claude API anahtarı</div>
-    <div class="mut" style="margin-bottom:8px">console.anthropic.com adresinden alınır (sk-ant-… ile başlar). Sadece bu telefonda saklanır.</div>
-    <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off">
+    <div style="font-weight:700;margin-bottom:6px">Yapay zekâ ayarı</div>
+    <label class="mut" for="prov">Hangi yapay zekâ?</label>
+    <select id="prov" style="margin:4px 0 8px">
+      <option value="gemini">Google Gemini (ÜCRETSİZ)</option>
+      <option value="claude">Claude API (ücretli)</option>
+    </select>
+    <div id="keyHelp" class="mut" style="margin-bottom:8px"></div>
+    <input id="key" type="password" placeholder="Anahtarı buraya yapıştır" autocomplete="off">
     <div class="row" style="margin-top:8px"><button id="saveKey" style="flex:1">Kaydet</button><button id="clearKey" class="sec">Sil</button></div>
     <label class="sw"><input id="web" type="checkbox" checked> İnternetten güncel besin verisi ara (web arama)</label>
+    <div class="mut" style="margin-top:6px">Web arama olmazsa uygulama otomatik olarak aramasız hesaplar.</div>
     <div id="keyMsg" class="ok2"></div>
   </div>
-</section>
 
-<div id="wave" class="wave"><span>Dinliyorum…</span></div>
+  <div id="wave" class="wave"><span>Dinliyorum…</span></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -164,27 +169,52 @@ const MODEL='claude-sonnet-5-5';
 const hasBridge=typeof Android!=='undefined';
 const pending={};let rid=0;
 window.__onClaude=(id,ok,text)=>{const p=pending[id];delete pending[id];if(p){ok?p.res(text):p.rej(new Error(text))}};
-function getKey(){return load('kc_key','')}
-function rawClaude(messages,max,search){
+function provider(){return load('kc_prov','gemini')}
+function keyName(){return provider()==='gemini'?'kc_key_g':'kc_key'}
+function getKey(){return load(keyName(),'')}
+function bridgeCall(fn){
   return new Promise((res,rej)=>{
     const key=getKey();
     if(!key)return rej(new Error('NOKEY'));
     if(!hasBridge)return rej(friendly('Bu sayfa uygulama dışında çalışmaz.'));
     const id=++rid;pending[id]={res,rej};
+    fn(id,key);
+  });
+}
+function rawClaude(messages,max,search){
+  return bridgeCall((id,key)=>{
     const body={model:MODEL,max_tokens:max||1500,messages:messages};
     if(search)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
     Android.callClaude(id,JSON.stringify(body),key);
   });
 }
+function rawGemini(messages,max,search,model){
+  return bridgeCall((id,key)=>{
+    const body={
+      contents:messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),
+      generationConfig:{maxOutputTokens:Math.max(max||1500,4096)}
+    };
+    if(search)body.tools=[{google_search:{}}];
+    Android.callGemini(id,JSON.stringify(body),key,model);
+  });
+}
+async function geminiCall(messages,max,search){
+  try{return await rawGemini(messages,max,search,'gemini-flash-latest')}
+  catch(e){
+    if(String(e.message).includes('HTTP 404'))return await rawGemini(messages,max,search,'gemini-2.5-flash');
+    throw e;
+  }
+}
 const Platform={
   needsKey:true,
   async ask(messages,o){
     o=o||{};
+    const call=provider()==='gemini'?geminiCall:rawClaude;
     if(load('kc_web',true)){
-      try{return await rawClaude(messages,o.max,true)}
+      try{return await call(messages,o.max,true)}
       catch(e){if(String(e.message)==='NOKEY')throw e}
     }
-    return await rawClaude(messages,o.max,false);
+    return await call(messages,o.max,false);
   },
   startListening(){if(hasBridge)Android.startListening();else window.__onSpeechState('unavailable')},
   stopListening(){if(hasBridge)Android.stopListening()},
@@ -192,13 +222,24 @@ const Platform={
     $('keyCard').classList.remove('hide');
     $('web').checked=load('kc_web',true);
     $('web').onchange=()=>save('kc_web',$('web').checked);
+    const help=()=>{
+      const g=provider()==='gemini';
+      $('prov').value=provider();
+      $('keyHelp').textContent=g
+        ?'Ücretsiz, kart gerekmez: Chrome\'da aistudio.google.com/apikey aç, Google hesabınla gir, "Create API key" de, çıkan AIza… anahtarını buraya yapıştır. Ücretsiz katmanda Google verileri ürün geliştirmede kullanabilir.'
+        :'console.anthropic.com adresinden alınır (sk-ant-… ile başlar). Kullandıkça ücretlidir.';
+      $('keyMsg').className='ok2';
+      $('keyMsg').textContent=getKey()?'Anahtar kayıtlı ✓':'';
+    };
+    $('prov').onchange=()=>{save('kc_prov',$('prov').value);help()};
     $('saveKey').onclick=()=>{
       const k=$('key').value.trim();
-      if(!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent='Anahtar sk-ant- ile başlamalı.';return}
-      save('kc_key',k);$('key').value='';$('keyMsg').className='ok2';$('keyMsg').textContent='Kaydedildi ✓';
+      const g=provider()==='gemini';
+      if(g?!k.startsWith('AIza'):!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent=g?'Gemini anahtarı AIza ile başlamalı.':'Anahtar sk-ant- ile başlamalı.';return}
+      save(keyName(),k);$('key').value='';$('keyMsg').className='ok2';$('keyMsg').textContent='Kaydedildi ✓';
     };
-    $('clearKey').onclick=()=>{save('kc_key','');$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar silindi.'};
-    if(getKey()){$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar kayıtlı ✓'}
+    $('clearKey').onclick=()=>{save(keyName(),'');$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar silindi.'};
+    help();
   }
 };
 
@@ -350,9 +391,9 @@ function parseJSON(s){
 function errMsg(e){
   if(e&&e.friendly)return e.message;
   const m=String(e&&e.message||e);
-  if(m==='NOKEY')return 'Önce Profil sekmesinin altından Claude API anahtarını gir.';
-  if(m.includes('401'))return 'API anahtarı geçersiz. Profil sekmesinden kontrol et.';
-  if(m.includes('429'))return 'Çok hızlı istek, biraz bekle.';
+  if(m==='NOKEY')return 'Önce Profil sekmesinin altından yapay zekâ anahtarını gir (Gemini ücretsiz).';
+  if(m.includes('401')||m.includes('403')||/api key/i.test(m))return 'Anahtar geçersiz görünüyor. Profil sekmesinden kontrol et.';
+  if(m.includes('429'))return 'Ücretsiz kota ya da hız sınırı doldu, biraz bekleyip tekrar dene.';
   if(m.includes('402')||m.toLowerCase().includes('credit'))return 'API kredin bitmiş olabilir (console.anthropic.com → Billing).';
   return 'Hata: '+m.slice(0,200);
 }

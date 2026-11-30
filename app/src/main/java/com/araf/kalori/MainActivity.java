@@ -207,5 +207,73 @@ public class MainActivity extends Activity {
                 }
             }).start();
         }
+
+        // Google Gemini (ucretsiz katman) cagrisi
+        @JavascriptInterface
+        public void callGemini(final int id, final String body, final String apiKey, final String model) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String text;
+                    boolean ok = false;
+                    HttpURLConnection c = null;
+                    try {
+                        URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
+                        c = (HttpURLConnection) u.openConnection();
+                        c.setRequestMethod("POST");
+                        c.setConnectTimeout(20000);
+                        c.setReadTimeout(120000);
+                        c.setDoOutput(true);
+                        c.setRequestProperty("content-type", "application/json");
+                        c.setRequestProperty("x-goog-api-key", apiKey);
+                        OutputStream os = c.getOutputStream();
+                        os.write(body.getBytes(StandardCharsets.UTF_8));
+                        os.close();
+                        int code = c.getResponseCode();
+                        InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                        StringBuilder sb = new StringBuilder();
+                        if (is != null) {
+                            BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+                            String line;
+                            while ((line = br.readLine()) != null) sb.append(line).append('\n');
+                            br.close();
+                        }
+                        String raw = sb.toString();
+                        if (code >= 400) {
+                            String msg = raw;
+                            try {
+                                JSONObject e = new JSONObject(raw).optJSONObject("error");
+                                if (e != null) msg = e.optString("message", raw);
+                            } catch (Exception ignored) {}
+                            text = "HTTP " + code + ": " + msg;
+                        } else {
+                            JSONObject r = new JSONObject(raw);
+                            JSONArray cands = r.optJSONArray("candidates");
+                            StringBuilder out = new StringBuilder();
+                            if (cands != null && cands.length() > 0) {
+                                JSONObject content = cands.getJSONObject(0).optJSONObject("content");
+                                JSONArray parts = content == null ? null : content.optJSONArray("parts");
+                                if (parts != null) {
+                                    for (int k = 0; k < parts.length(); k++) {
+                                        out.append(parts.getJSONObject(k).optString("text", ""));
+                                    }
+                                }
+                            }
+                            text = out.toString();
+                            if (text.length() == 0) {
+                                text = "Bos cevap geldi, tekrar dene.";
+                            } else {
+                                ok = true;
+                            }
+                        }
+                    } catch (Exception e) {
+                        text = "Baglanti hatasi: " + e.getMessage();
+                    } finally {
+                        if (c != null) c.disconnect();
+                    }
+                    js("window.__onClaude(" + id + "," + ok + "," + JSONObject.quote(text) + ")");
+                }
+            }).start();
+        }
     }
 }
