@@ -226,7 +226,7 @@ const Platform={
       const g=provider()==='gemini';
       $('prov').value=provider();
       $('keyHelp').textContent=g
-        ?'Ücretsiz, kart gerekmez: Chrome\'da aistudio.google.com/apikey aç, Google hesabınla gir, "Create API key" de, çıkan AIza… anahtarını buraya yapıştır. Ücretsiz katmanda Google verileri ürün geliştirmede kullanabilir.'
+        ?'Ücretsiz, kart gerekmez: Chrome\'da aistudio.google.com/apikey aç, Google hesabınla gir, "Create API key" de, çıkan uzun anahtarı (AIza… ya da farklı başlayabilir) buraya yapıştır. Ücretsiz katmanda Google verileri ürün geliştirmede kullanabilir.'
         :'console.anthropic.com adresinden alınır (sk-ant-… ile başlar). Kullandıkça ücretlidir.';
       $('keyMsg').className='ok2';
       $('keyMsg').textContent=getKey()?'Anahtar kayıtlı ✓':'';
@@ -235,7 +235,7 @@ const Platform={
     $('saveKey').onclick=()=>{
       const k=$('key').value.trim();
       const g=provider()==='gemini';
-      if(g?!k.startsWith('AIza'):!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent=g?'Gemini anahtarı AIza ile başlamalı.':'Anahtar sk-ant- ile başlamalı.';return}
+      if(g?k.length<20:!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent=g?'Anahtar çok kısa görünüyor, tamamını kopyaladığından emin ol.':'Anahtar sk-ant- ile başlamalı.';return}
       save(keyName(),k);$('key').value='';$('keyMsg').className='ok2';$('keyMsg').textContent='Kaydedildi ✓';
     };
     $('clearKey').onclick=()=>{save(keyName(),'');$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar silindi.'};
