@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Araf Kalori</title>
+<style>
+:root{--bg:#0f1316;--card:#182026;--card2:#1f2a32;--tx:#eef3f6;--mut:#8fa3b0;--ac:#3ddc97;--warn:#ffb454;--bad:#ff6b6b;--line:#2a3640}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding:14px 14px 90px;max-width:560px;margin-inline:auto}
+h1{font-size:20px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.big{font-size:30px;font-weight:700}
+.bar{height:10px;background:var(--card2);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:var(--ac);width:0;transition:width .4s}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.macros div{background:var(--card2);border-radius:12px;padding:8px;text-align:center}
+.macros b{display:block;font-size:18px}
+textarea,input[type=text],input[type=password],input[type=number]{width:100%;background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+textarea{min-height:92px}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--ac);color:#06281a;font-weight:700;cursor:pointer}
+button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+button.mic{width:52px;padding:12px 0;font-size:20px}
+button.mic.on{background:var(--bad);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;background:var(--card);color:var(--mut);border:1px solid var(--line);padding:10px 4px;font-size:14px}
+.tabs button.act{background:var(--ac);color:#06281a}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{color:var(--mut);font-weight:500;font-size:12px}
+.impact{border-left:4px solid var(--warn);padding:8px 10px;background:var(--card2);border-radius:8px;margin-top:10px;font-size:14px}
+.impact.ok{border-color:var(--ac)}
+.entry{border-bottom:1px solid var(--line);padding:10px 0}
+.entry:last-child{border:0}
+.x{background:none;color:var(--bad);padding:4px 8px;font-weight:400}
+.msg{padding:10px 12px;border-radius:14px;margin:8px 0;white-space:pre-wrap}
+.msg.u{background:var(--ac);color:#06281a;margin-left:36px}
+.msg.a{background:var(--card2);margin-right:20px}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.ok2{color:var(--ac);font-size:14px;margin-top:8px}
+.hide{display:none}
+label.sw{display:flex;gap:10px;align-items:center;margin-top:12px}
+label.sw input{width:20px;height:20px}
+</style>
+</head>
+<body>
+<h1>🥗 Araf Kalori</h1>
+
+<div class="tabs">
+  <button id="t1" class="act">Yemek</button>
+  <button id="t2">Koça sor</button>
+  <button id="t3">Gün</button>
+  <button id="t4">Ayar</button>
+</div>
+
+<section id="p1">
+  <div class="card">
+    <div class="row sp"><div><div class="mut">Bugün</div><div class="big"><span id="kcal">0</span> <span class="mut">/ <span id="tgt">2000</span> kcal</span></div></div>
+    <div style="text-align:right"><div class="mut">Hedef</div><input id="tgtIn" type="number" inputmode="numeric" style="width:90px;padding:8px;text-align:center"></div></div>
+    <div class="bar"><i id="barfill"></i></div>
+    <div class="macros">
+      <div><b id="mp">0</b><span class="mut">Protein g</span></div>
+      <div><b id="mc">0</b><span class="mut">Karb g</span></div>
+      <div><b id="mf">0</b><span class="mut">Yağ g</span></div>
+    </div>
+    <div id="dayImpact" class="impact ok"></div>
+  </div>
+
+  <div class="card">
+    <div class="mut" style="margin-bottom:6px">Ne yedin? Yaz ya da 🎤'e basıp söyle (mesela: "2 yumurta, 1 dilim ekmek, bir bardak çay")</div>
+    <textarea id="food" placeholder="Yediklerini buraya yaz veya söyle…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="mic" class="mic" title="Sesle yaz">🎤</button>
+      <button id="calc" style="flex:1">Hesapla</button>
+    </div>
+    <div id="err" class="err"></div>
+  </div>
+
+  <div id="result" class="card hide"></div>
+</section>
+
+<section id="p2" class="hide">
+  <div class="card">
+    <div id="chat"><div class="msg a">Selam! Beslenme, uyku, koşu, kilo verme… ne istersen sor. Bugünkü yediklerini de görebiliyorum.</div></div>
+    <textarea id="q" style="min-height:48px;margin-top:10px" placeholder="Sorunu yaz veya söyle…"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="mic2" class="mic">🎤</button>
+      <button id="ask" style="flex:1">Gönder</button>
+    </div>
+    <div id="err2" class="err"></div>
+  </div>
+</section>
+
+<section id="p3" class="hide">
+  <div class="card"><div class="mut">Bugünün kayıtları</div><div id="log"></div></div>
+  <div class="card"><div class="mut" style="margin-bottom:6px">Son 7 gün (kcal)</div><div id="hist"></div></div>
+</section>
+
+<section id="p4" class="hide">
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:6px">Claude API anahtarı</div>
+    <div class="mut" style="margin-bottom:8px">console.anthropic.com adresinden alınır (sk-ant-… ile başlar). Sadece bu telefonda saklanır.</div>
+    <input id="key" type="password" placeholder="sk-ant-..." autocomplete="off">
+    <div class="row" style="margin-top:8px"><button id="saveKey" style="flex:1">Kaydet</button><button id="clearKey" class="sec">Sil</button></div>
+    <label class="sw"><input id="web" type="checkbox" checked> İnternetten güncel besin verisi ara (web arama)</label>
+    <div class="mut" style="margin-top:6px">Web arama hata verirse uygulama otomatik olarak aramasız hesaplar.</div>
+    <div id="keyMsg" class="ok2"></div>
+  </div>
+</section>
+
+<script>
+const MODEL='claude-sonnet-5-5';
+const $=id=>document.getElementById(id);
+const FAT_KCAL_PER_G=7.7; // ~7700 kcal ≈ 1 kg vücut yağı (yaklaşık)
+const hasBridge=typeof Android!=='undefined';
+function today(){return new Date().toLocaleDateString('sv')}
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let logs=load('kc_log',{});
+let target=load('kc_target',2000);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+/* ---------- Claude API (Java köprüsü) ---------- */
+const pending={};let rid=0;
+window.__onClaude=(id,ok,text)=>{const p=pending[id];delete pending[id];if(p){ok?p.res(text):p.rej(new Error(text))}};
+function getKey(){return load('kc_key','')}
+function claude(messages,opts){
+  opts=opts||{};
+  return new Promise((res,rej)=>{
+    const key=getKey();
+    if(!key)return rej(new Error('NOKEY'));
+    if(!hasBridge)return rej(new Error('Köprü yok'));
+    const id=++rid;pending[id]={res,rej};
+    const body={model:MODEL,max_tokens:opts.max||1500,messages:messages};
+    if(opts.search)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
+    Android.callClaude(id,JSON.stringify(body),key);
+  });
+}
+async function claudeSmart(messages,max){
+  const useWeb=load('kc_web',true);
+  if(useWeb){
+    try{return await claude(messages,{search:true,max:max})}
+    catch(e){if(String(e.message)==='NOKEY')throw e}
+  }
+  return await claude(messages,{search:false,max:max});
+}
+function errMsg(e){
+  const m=String(e&&e.message||e);
+  if(m==='NOKEY')return 'Önce Ayar sekmesinden Claude API anahtarını gir.';
+  if(m.includes('401'))return 'API anahtarı geçersiz. Ayar sekmesinden kontrol et.';
+  if(m.includes('429'))return 'Çok hızlı istek, biraz bekle.';
+  if(m.includes('402')||m.toLowerCase().includes('credit'))return 'API kredin bitmiş olabilir (console.anthropic.com → Billing).';
+  return 'Hata: '+m.slice(0,200);
+}
+
+/* ---------- Sekmeler ---------- */
+function tab(n){
+  ['p1','p2','p3','p4'].forEach((p,i)=>$(p).classList.toggle('hide',i+1!==n));
+  ['t1','t2','t3','t4'].forEach((t,i)=>$(t).classList.toggle('act',i+1===n));
+  if(n===3)renderLog();
+}
+['t1','t2','t3','t4'].forEach((t,i)=>$(t).onclick=()=>tab(i+1));
+
+/* ---------- Hesaplar ---------- */
+function totals(date){
+  const arr=logs[date]||[];
+  return arr.reduce((a,e)=>({k:a.k+e.kcal,p:a.p+e.protein,c:a.c+e.carb,f:a.f+e.fat}),{k:0,p:0,c:0,f:0});
+}
+function impactText(net){
+  if(net>50)return ['Hedefin '+Math.round(net)+' kcal üstündesin → yaklaşık '+Math.round(net/FAT_KCAL_PER_G)+' g yağ olarak depolanabilir (tahmini).',false];
+  if(net<-50)return ['Hedefin '+Math.round(-net)+' kcal altındasın → yaklaşık '+Math.round(-net/FAT_KCAL_PER_G)+' g yağ yakımına denk (tahmini).',true];
+  return ['Hedefe çok yakınsın, yağ dengesi neredeyse sıfır.',true];
+}
+function render(){
+  const t=totals(today());
+  $('kcal').textContent=Math.round(t.k);
+  $('tgt').textContent=target;
+  $('tgtIn').value=target;
+  $('mp').textContent=Math.round(t.p);$('mc').textContent=Math.round(t.c);$('mf').textContent=Math.round(t.f);
+  const pct=Math.min(100,t.k/target*100);
+  const bf=$('barfill');bf.style.width=pct+'%';bf.style.background=t.k>target?'var(--bad)':'var(--ac)';
+  const [txt,ok]=impactText(t.k-target);
+  const d=$('dayImpact');d.textContent=(logs[today()]||[]).length?txt:'Henüz bir şey eklemedin.';d.className='impact'+(ok?' ok':'');
+}
+$('tgtIn').onchange=()=>{const v=parseInt($('tgtIn').value,10);if(v>800&&v<6000){target=v;save('kc_target',v)}render()};
+
+function renderLog(){
+  const box=$('log');box.textContent='';
+  const arr=logs[today()]||[];
+  if(!arr.length)box.appendChild(el('div','mut','Henüz kayıt yok.'));
+  arr.forEach((e,i)=>{
+    const d=el('div','entry');
+    const top=el('div','row sp');
+    top.appendChild(el('b',null,e.time+' · '+Math.round(e.kcal)+' kcal'));
+    const x=el('button','x','Sil');x.onclick=()=>{arr.splice(i,1);save('kc_log',logs);render();renderLog()};
+    top.appendChild(x);d.appendChild(top);
+    d.appendChild(el('div','mut',e.text));
+    d.appendChild(el('div','mut','P '+Math.round(e.protein)+' · K '+Math.round(e.carb)+' · Y '+Math.round(e.fat)+' g'));
+    box.appendChild(d);
+  });
+  const h=$('hist');h.textContent='';
+  for(let i=6;i>=0;i--){
+    const dt=new Date();dt.setDate(dt.getDate()-i);const k=dt.toLocaleDateString('sv');
+    const t=totals(k);
+    const r=el('div','row sp');
+    r.appendChild(el('span','mut',k.slice(5)));
+    const b=el('div','bar');b.style.flex='1';const f=el('i');f.style.width=Math.min(100,t.k/target*100)+'%';if(t.k>target)f.style.background='var(--bad)';b.appendChild(f);
+    r.appendChild(b);r.appendChild(el('span',null,String(Math.round(t.k))));
+    h.appendChild(r);
+  }
+}
+
+function parseJSON(s){
+  const a=String(s).indexOf('{'),b=String(s).lastIndexOf('}');
+  return JSON.parse(a>=0&&b>a?String(s).slice(a,b+1):s);
+}
+
+/* ---------- Yemek hesapla ---------- */
+async function calc(){
+  const text=$('food').value.trim();
+  $('err').textContent='';
+  if(!text)return;
+  $('calc').disabled=true;$('calc').textContent='Hesaplıyorum…';
+  const prompt=`Sen bir beslenme uzmanı asistansın. Kullanıcı Türkçe olarak ne yediğini söylüyor (sesle yazdırılmış olabilir, yazım hataları olabilir).
+Görev: Her yiyecek/içeceği ayrı kalem yap. Miktar söylenmemişse tipik Türk porsiyonunu varsay ve "amount" alanında hangi miktarı varsaydığını yaz. Değerleri güncel ve güvenilir kaynaklardan (USDA, TürKomp, marka ise etiket değeri) al; web arama aracın varsa gerektiğinde kullan. Bilmediğin bir şeyde en iyi tahmini yap.
+SADECE şu JSON'u döndür, öncesinde ve sonrasında hiçbir şey yazma:
+{"items":[{"name":"","amount":"","kcal":0,"protein":0,"carb":0,"fat":0}],"note":"kısa bir Türkçe ipucu (en fazla 1 cümle)"}
+Sayılar düz sayı olsun (g ve kcal). Yemek değilse items boş dizi olsun.
+
+Kullanıcının yediği: ${text}`;
+  try{
+    const out=await claudeSmart([{role:'user',content:prompt}],1500);
+    const data=parseJSON(out);
+    if(!data.items||!data.items.length){$('err').textContent='Yemek algılayamadım, biraz daha açık yazar mısın?';return}
+    showResult(text,data);
+  }catch(e){
+    $('err').textContent=errMsg(e);
+    if(String(e.message)==='NOKEY')tab(4);
+  }finally{$('calc').disabled=false;$('calc').textContent='Hesapla'}
+}
+$('calc').onclick=calc;
+
+function showResult(text,data){
+  const items=data.items.map(i=>({name:String(i.name),amount:String(i.amount||''),kcal:+i.kcal||0,protein:+i.protein||0,carb:+i.carb||0,fat:+i.fat||0}));
+  const sum=items.reduce((a,i)=>({k:a.k+i.kcal,p:a.p+i.protein,c:a.c+i.carb,f:a.f+i.fat}),{k:0,p:0,c:0,f:0});
+  const box=$('result');box.textContent='';box.classList.remove('hide');
+  const tb=el('table');
+  const hr=el('tr');['Yiyecek','kcal','P','K','Y'].forEach(h=>hr.appendChild(el('th',null,h)));tb.appendChild(hr);
+  items.forEach(i=>{
+    const r=el('tr');
+    const c1=el('td',null,i.name);if(i.amount){c1.appendChild(el('div','mut',i.amount))}
+    r.appendChild(c1);
+    [i.kcal,i.protein,i.carb,i.fat].forEach(v=>r.appendChild(el('td',null,String(Math.round(v)))));
+    tb.appendChild(r);
+  });
+  const tr=el('tr');tr.style.fontWeight='700';
+  tr.appendChild(el('td',null,'Toplam'));
+  [sum.k,sum.p,sum.c,sum.f].forEach(v=>tr.appendChild(el('td',null,String(Math.round(v)))));
+  tb.appendChild(tr);
+  box.appendChild(tb);
+
+  const t=totals(today());
+  const after=t.k+sum.k;
+  const [txt,ok]=impactText(after-target);
+  const imp=el('div','impact'+(ok?' ok':''));
+  imp.appendChild(el('div',null,'Bu öğün: '+Math.round(sum.k)+' kcal, tek başına en fazla ≈ '+Math.round(sum.k/FAT_KCAL_PER_G)+' g yağa denk gelebilir (fazla kalori olursa).'));
+  const l2=el('div',null,'Eklenirse günün toplamı: '+Math.round(after)+' / '+target+' kcal. '+txt);l2.style.marginTop='6px';
+  imp.appendChild(l2);
+  box.appendChild(imp);
+  if(data.note){const n=el('div','mut',String(data.note));n.style.marginTop='8px';box.appendChild(n)}
+  const dis=el('div','mut','Değerler tahmindir, porsiyona göre değişir.');dis.style.marginTop='6px';box.appendChild(dis);
+
+  const row=el('div','row');row.style.marginTop='10px';
+  const add=el('button',null,'Güne ekle');
+  const no=el('button','sec','Vazgeç');
+  add.onclick=()=>{
+    const k=today();(logs[k]=logs[k]||[]).push({time:new Date().toLocaleTimeString('tr',{hour:'2-digit',minute:'2-digit'}),text,kcal:sum.k,protein:sum.p,carb:sum.c,fat:sum.f});
+    save('kc_log',logs);$('food').value='';box.classList.add('hide');render();
+  };
+  no.onclick=()=>box.classList.add('hide');
+  row.appendChild(add);row.appendChild(no);box.appendChild(row);
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Koça sor ---------- */
+const history=[];
+async function ask(){
+  const q=$('q').value.trim();$('err2').textContent='';
+  if(!q)return;
+  const chat=$('chat');
+  chat.appendChild(el('div','msg u',q));$('q').value='';
+  const a=el('div','msg a','…');chat.appendChild(a);
+  history.push({role:'user',content:q});
+  const t=totals(today());
+  const ctx=`Sen kısa, samimi, Türkçe konuşan bir beslenme ve yaşam tarzı koçusun. Kullanıcı erkek, evde yayıncılık yapıyor, koşuyor, göbek ve yüz yağı vermek, düzenli uyumak istiyor. Telefon ekranı için kısa cevap ver (en fazla 6-8 cümle). Tıbbi tanı koyma, ciddi durumlarda doktora yönlendir. Güncel bilgi gerekiyorsa web arama aracını kullanabilirsin.
+Bugünkü durum: hedef ${target} kcal, şu ana kadar ${Math.round(t.k)} kcal (protein ${Math.round(t.p)} g, karb ${Math.round(t.c)} g, yağ ${Math.round(t.f)} g). Yediği şeyler: ${(logs[today()]||[]).map(e=>e.text).join(' | ')||'henüz yok'}.`;
+  const msgs=history.map((m,i)=>i===0?{role:m.role,content:ctx+'\n\nSoru: '+m.content}:m);
+  $('ask').disabled=true;
+  try{
+    const out=await claudeSmart(msgs,1200);
+    a.textContent=out;history.push({role:'assistant',content:out});
+  }catch(e){
+    history.pop();a.remove();
+    $('err2').textContent=errMsg(e);
+    if(String(e.message)==='NOKEY')tab(4);
+  }finally{$('ask').disabled=false}
+}
+$('ask').onclick=ask;
+
+/* ---------- Ses ---------- */
+let listening=false,activeBtn=null,activeTa=null,base='';
+function setMic(on){listening=on;[$('mic'),$('mic2')].forEach(b=>b.classList.toggle('on',on&&b===activeBtn))}
+function wireMic(btn,ta){
+  btn.onclick=()=>{
+    if(!hasBridge){return}
+    if(listening){Android.stopListening();return}
+    activeBtn=btn;activeTa=ta;base=ta.value?ta.value.trim()+' ':'';
+    Android.startListening();
+  };
+}
+window.__onSpeech=(text,final)=>{
+  if(!activeTa)return;
+  if(final){base+=text+' ';activeTa.value=base}else{activeTa.value=base+text}
+};
+window.__onSpeechState=s=>{
+  if(s==='listening')setMic(true);
+  else if(s==='idle')setMic(false);
+  else if(s==='perm_ok'&&activeBtn)activeBtn.click();
+  else if(s==='perm_denied'){setMic(false);alert('Mikrofon izni verilmedi. Telefon ayarlarından uygulamaya mikrofon izni ver.')}
+  else if(s==='unavailable'){setMic(false);alert('Bu telefonda ses tanıma servisi bulunamadı. Klavyenin mikrofon tuşunu kullan.')}
+};
+wireMic($('mic'),$('food'));wireMic($('mic2'),$('q'));
+
+/* ---------- Ayarlar ---------- */
+$('web').checked=load('kc_web',true);
+$('web').onchange=()=>save('kc_web',$('web').checked);
+$('saveKey').onclick=()=>{
+  const k=$('key').value.trim();
+  if(!k.startsWith('sk-ant-')){$('keyMsg').className='err';$('keyMsg').textContent='Anahtar sk-ant- ile başlamalı.';return}
+  save('kc_key',k);$('key').value='';$('keyMsg').className='ok2';$('keyMsg').textContent='Kaydedildi ✓';
+};
+$('clearKey').onclick=()=>{save('kc_key','');$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar silindi.'};
+if(getKey()){$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar kayıtlı ✓'}
+
+render();
+if(!getKey())tab(4);
+</script>
+</body>
+</html>
