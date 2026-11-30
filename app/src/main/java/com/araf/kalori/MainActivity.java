@@ -89,7 +89,9 @@ public class MainActivity extends Activity {
                     js("window.__onSpeechState && window.__onSpeechState('listening')");
                 }
                 @Override public void onBeginningOfSpeech() {}
-                @Override public void onRmsChanged(float rmsdB) {}
+                @Override public void onRmsChanged(float rmsdB) {
+                    js("window.__onRms && window.__onRms(" + rmsdB + ")");
+                }
                 @Override public void onBufferReceived(byte[] buffer) {}
                 @Override public void onEndOfSpeech() {}
                 @Override public void onError(int error) {

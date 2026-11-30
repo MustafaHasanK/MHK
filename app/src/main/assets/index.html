@@ -44,6 +44,10 @@ th{color:var(--mut);font-weight:500;font-size:12px}
 .err{color:var(--bad);font-size:14px;margin-top:8px}
 .ok2{color:var(--ac);font-size:14px;margin-top:8px}
 .hide{display:none}
+.wave{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;align-items:center;gap:3px;height:56px;padding:0 18px;background:var(--card);border:1px solid var(--line);border-radius:99px;box-shadow:0 6px 24px #0008;z-index:9}
+.wave.on{display:flex}
+.wave i{width:4px;height:6px;background:var(--ac);border-radius:4px;transition:height .09s}
+.wave span{margin-left:10px;font-size:13px;color:var(--mut)}
 label.sw{display:flex;gap:10px;align-items:center;margin-top:12px}
 label.sw input{width:20px;height:20px}
 </style>
@@ -113,6 +117,7 @@ label.sw input{width:20px;height:20px}
   </div>
 </section>
 
+<div id="wave" class="wave"><span>Dinliyorum…</span></div>
 <script>
 const MODEL='claude-sonnet-5-5';
 const $=id=>document.getElementById(id);
@@ -240,7 +245,6 @@ Kullanıcının yediği: ${text}`;
     showResult(text,data);
   }catch(e){
     $('err').textContent=errMsg(e);
-    if(String(e.message)==='NOKEY')tab(4);
   }finally{$('calc').disabled=false;$('calc').textContent='Hesapla'}
 }
 $('calc').onclick=calc;
@@ -307,14 +311,23 @@ Bugünkü durum: hedef ${target} kcal, şu ana kadar ${Math.round(t.k)} kcal (pr
   }catch(e){
     history.pop();a.remove();
     $('err2').textContent=errMsg(e);
-    if(String(e.message)==='NOKEY')tab(4);
   }finally{$('ask').disabled=false}
 }
 $('ask').onclick=ask;
 
 /* ---------- Ses ---------- */
+const waveEl=$('wave');const waveBars=[];let waveT=null,waveLevel=0.3,wavePh=0;
+for(let i=0;i<24;i++){const b=document.createElement('i');waveEl.insertBefore(b,waveEl.lastElementChild);waveBars.push(b)}
+window.__onRms=db=>{waveLevel=Math.max(0.08,Math.min(1,(db+2)/12))};
+function setWave(on){
+  waveEl.classList.toggle('on',on);clearInterval(waveT);
+  if(on){waveT=setInterval(()=>{
+    wavePh+=.5;
+    waveBars.forEach((b,i)=>{const w=Math.abs(Math.sin(wavePh+i*.55));b.style.height=(6+waveLevel*40*w+Math.random()*3)+'px'});
+  },90)}else{waveBars.forEach(b=>b.style.height='6px')}
+}
 let listening=false,activeBtn=null,activeTa=null,base='';
-function setMic(on){listening=on;[$('mic'),$('mic2')].forEach(b=>b.classList.toggle('on',on&&b===activeBtn))}
+function setMic(on){listening=on;[$('mic'),$('mic2')].forEach(b=>b.classList.toggle('on',on&&b===activeBtn));setWave(on)}
 function wireMic(btn,ta){
   btn.onclick=()=>{
     if(!hasBridge){return}
@@ -348,7 +361,6 @@ $('clearKey').onclick=()=>{save('kc_key','');$('keyMsg').className='ok2';$('keyM
 if(getKey()){$('keyMsg').className='ok2';$('keyMsg').textContent='Anahtar kayıtlı ✓'}
 
 render();
-if(!getKey())tab(4);
 </script>
 </body>
 </html>
