@@ -150,8 +150,8 @@ label.sw input{width:20px;height:20px}
     <div id="keyHelp" class="mut" style="margin-bottom:8px"></div>
     <input id="key" type="password" placeholder="Anahtarı buraya yapıştır" autocomplete="off">
     <div class="row" style="margin-top:8px"><button id="saveKey" style="flex:1">Kaydet</button><button id="clearKey" class="sec">Sil</button></div>
-    <label class="sw"><input id="web" type="checkbox" checked> İnternetten güncel besin verisi ara (web arama)</label>
-    <div class="mut" style="margin-top:6px">Web arama olmazsa uygulama otomatik olarak aramasız hesaplar.</div>
+    <label class="sw"><input id="web" type="checkbox"> İnternetten güncel besin verisi ara (web arama, yavaştır)</label>
+    <div class="mut" style="margin-top:6px">Kapalıyken hesaplama çok daha hızlıdır.</div>
     <div id="keyMsg" class="ok2"></div>
   </div>
 
@@ -199,18 +199,20 @@ function rawGemini(messages,max,search,model){
   });
 }
 async function geminiCall(messages,max,search){
-  try{return await rawGemini(messages,max,search,'gemini-flash-latest')}
-  catch(e){
-    if(String(e.message).includes('HTTP 404'))return await rawGemini(messages,max,search,'gemini-2.5-flash');
-    throw e;
+  const models=['gemini-flash-lite-latest','gemini-2.5-flash-lite','gemini-2.5-flash'];
+  let last;
+  for(const m of models){
+    try{return await rawGemini(messages,max,search,m)}
+    catch(e){last=e;if(!String(e.message).includes('HTTP 404'))throw e}
   }
+  throw last;
 }
 const Platform={
   needsKey:true,
   async ask(messages,o){
     o=o||{};
     const call=provider()==='gemini'?geminiCall:rawClaude;
-    if(load('kc_web',true)){
+    if(load('kc_web',false)){
       try{return await call(messages,o.max,true)}
       catch(e){if(String(e.message)==='NOKEY')throw e}
     }
@@ -220,7 +222,7 @@ const Platform={
   stopListening(){if(hasBridge)Android.stopListening()},
   init(){
     $('keyCard').classList.remove('hide');
-    $('web').checked=load('kc_web',true);
+    $('web').checked=load('kc_web',false);
     $('web').onchange=()=>save('kc_web',$('web').checked);
     const help=()=>{
       const g=provider()==='gemini';
